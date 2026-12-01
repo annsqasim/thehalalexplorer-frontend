@@ -9,7 +9,7 @@ import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbP
 import { SITE_URL , DEFAULT_OG_IMAGE } from "@/lib/constants/site";
 
 export const metadata: Metadata = {
-  title: "Muslim-Friendly Destinations | The Halal Explorer - 50+ Halal Travel Guides",
+  title: "Muslim-Friendly Destinations: 50+ Halal Travel Guides",
   description:
     "Explore 50+ Muslim-friendly travel destinations with halal food, prayer facilities, and local customs. Kuala Lumpur, Istanbul, Dubai, Tokyo, London and more.",
   keywords: [

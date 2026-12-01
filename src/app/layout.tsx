@@ -27,7 +27,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "The Halal Explorer — Halal Travel Guides for Muslim Travellers",
   description:
-    "Honest halal travel guides for Muslim travellers. Halal food, mosque locations, prayer facilities and destination ratings for 53+ cities worldwide. Start exploring.",
+    "Honest halal travel guides for Muslim travellers: halal food, mosques, prayer facilities and ratings for 53+ cities worldwide. Start exploring.",
   generator: "Next.js",
   applicationName: "The Halal Explorer",
   referrer: "origin-when-cross-origin",
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
     images: [DEFAULT_OG_IMAGE],
     title: "The Halal Explorer — Halal Travel Guides for Muslim Travellers",
     description:
-      "Honest halal travel guides for Muslim travellers. Halal food, mosque locations, prayer facilities and destination ratings for 53+ cities worldwide. Start exploring.",
+      "Honest halal travel guides for Muslim travellers: halal food, mosques, prayer facilities and ratings for 53+ cities worldwide. Start exploring.",
     url: "https://www.thehalalexplorer.com",
     siteName: "The Halal Explorer",
     locale: "en_US",
@@ -62,7 +62,7 @@ export const metadata: Metadata = {
     images: [DEFAULT_OG_IMAGE],
     title: "The Halal Explorer — Halal Travel Guides for Muslim Travellers",
     description:
-      "Honest halal travel guides for Muslim travellers. Halal food, mosque locations, prayer facilities and destination ratings for 53+ cities worldwide. Start exploring.",
+      "Honest halal travel guides for Muslim travellers: halal food, mosques, prayer facilities and ratings for 53+ cities worldwide. Start exploring.",
   },
   icons: {
     icon: [
