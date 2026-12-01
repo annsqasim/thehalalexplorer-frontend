@@ -4,7 +4,7 @@ import { SITE_URL , DEFAULT_OG_IMAGE } from "@/lib/constants/site";
 export const metadata: Metadata = {
   title: "Travel Tips for Muslim Travelers | The Halal Explorer",
   description:
-    "Essential travel tips for Muslim travelers. Advice on finding halal food, prayer rooms, packing, travel insurance, and navigating new destinations with confidence.",
+    "Essential travel tips for Muslim travellers: finding halal food and prayer rooms, packing, travel insurance and exploring new places with confidence.",
   keywords: [
     "Muslim travel tips",
     "halal travel advice",

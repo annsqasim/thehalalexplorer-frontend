@@ -14,7 +14,7 @@ import { SITE_URL , DEFAULT_OG_IMAGE } from "@/lib/constants/site";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Travel Blog | The Halal Explorer - Halal Travel Tips & Guides",
+  title: "Halal Travel Blog: Tips & Guides | The Halal Explorer",
   description: "Insights, guides, and halal-friendly travel stories from Muslim travelers. Food guides, prayer tips, and destination guides.",
   keywords: [
     "halal travel blog",

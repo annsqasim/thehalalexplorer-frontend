@@ -24,7 +24,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h5 className="text-white font-bold mb-6">Explore</h5>
+            <p className="text-white font-bold mb-6">Explore</p>
             <ul className="space-y-4 text-sm">
               <li>
                 <Link href="/" className="hover:text-primary transition-colors">Home</Link>
@@ -51,7 +51,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h5 className="text-white font-bold mb-6">Resources</h5>
+            <p className="text-white font-bold mb-6">Resources</p>
             <ul className="space-y-4 text-sm">
               <li>
                 <Link href="/travel-tips" className="hover:text-primary transition-colors">Travel Tips</Link>
@@ -72,7 +72,7 @@ export default function Footer() {
           </div>
 
           <div>
-            <h5 className="text-white font-bold mb-6">Newsletter</h5>
+            <p className="text-white font-bold mb-6">Newsletter</p>
             <p className="text-xs mb-4">Get the latest travel guides delivered to your inbox.</p>
             <Link
               href="/contact"
