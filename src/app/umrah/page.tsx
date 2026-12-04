@@ -9,8 +9,8 @@ import { BookingCtaCard } from "@/components/booking/BookingCtaCard";
 import { PLACEHOLDER_IMAGE } from "@/lib/constants";
 import { SITE_URL , DEFAULT_OG_IMAGE } from "@/lib/constants/site";
 import { getFlightRoutes } from "@/lib/flight-routes";
-import { getPackages } from "@/lib/umrah-packages";
-import { PackageCard } from "@/components/umrah-packages/PackageCard";
+import { getPackages } from "@/lib/packages";
+import { PackageCard } from "@/components/packages/PackageCard";
 import type { Blog } from "@/types";
 
 export const revalidate = 300;
@@ -162,7 +162,7 @@ function PostCard({ post }: { post: Blog }) {
 export default async function UmrahHubPage() {
   const posts = (await getAllBlogPosts()).filter((p) => p.slug?.current && isUmrahPost(p));
   const umrahRoutes = (await getFlightRoutes()).filter((r) => r.umrah);
-  const packages = (await getPackages()).slice(0, 3);
+  const packages = (await getPackages({ type: "umrah" })).slice(0, 3);
   const grouped = new Map<GroupId, Blog[]>();
   for (const post of posts) {
     const id = groupFor(post);
@@ -308,7 +308,7 @@ export default async function UmrahHubPage() {
               </p>
             </div>
             <Link
-              href="/umrah/packages"
+              href="/packages?type=umrah"
               className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1D6A5B] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#16574A]"
             >
               Compare packages <ArrowRight className="h-4 w-4" />

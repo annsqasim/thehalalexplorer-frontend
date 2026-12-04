@@ -2,20 +2,23 @@ import { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CalendarDays, Check, Hotel, MapPin, Moon } from "lucide-react";
+import { CalendarDays, Check, Hotel, MapPin, Route, Users } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
-import { InquiryForm } from "@/components/umrah-packages/InquiryForm";
-import { Stars, VerifiedBadge } from "@/components/umrah-packages/PackageCard";
+import { InquiryForm } from "@/components/packages/InquiryForm";
+import { CategoryBadge, Stars, VerifiedBadge } from "@/components/packages/PackageCard";
 import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/constants/site";
 import {
   DISCLAIMER,
-  SHARING_ORDER,
+  SUITABLE_FOR,
+  categoryInfo,
   formatDistance,
+  formatDuration,
   formatMonth,
   formatPrice,
   getPackage,
+  priceBasisLabel,
   type PackageHotel,
-} from "@/lib/umrah-packages";
+} from "@/lib/packages";
 
 export const revalidate = 300;
 
@@ -25,11 +28,12 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { slug } = await params;
   const pkg = await getPackage(slug);
   if (!pkg) return {};
-  const url = `${SITE_URL}/umrah/packages/${pkg.slug}`;
-  const description = `${pkg.totalNights} nights (${pkg.makkahNights} Makkah, ${pkg.madinahNights} Madinah) from ${pkg.departureCity} with ${pkg.agency.name}. From ${formatPrice(pkg.priceFrom, pkg.currency)} per person. Compare hotels and send an inquiry.`;
+  const url = `${SITE_URL}/packages/${pkg.slug}`;
+  const label = categoryInfo(pkg.category)?.label ?? "Package";
+  const description = `${label}: ${formatDuration(pkg.days, pkg.nights).toLowerCase()} from ${pkg.departureCity} visiting ${pkg.destinations.join(", ")}, with ${pkg.agency.name}. From ${formatPrice(pkg.priceFrom, pkg.currency)} ${priceBasisLabel(pkg.priceBasis)}.`;
   return {
-    title: `${pkg.title} | Umrah Packages | The Halal Explorer`,
-    description,
+    title: `${pkg.title} | The Halal Explorer`,
+    description: description.length > 160 ? `${description.slice(0, 157)}...` : description,
     alternates: { canonical: url },
     openGraph: {
       images: [pkg.imageUrl ?? DEFAULT_OG_IMAGE],
@@ -44,31 +48,33 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 const dateFormat = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
 
-function HotelCard({ city, hotel, nights }: { city: string; hotel: PackageHotel; nights: number }) {
+function HotelCard({ hotel }: { hotel: PackageHotel }) {
   const distance = formatDistance(hotel.distanceMeters);
   return (
     <div className="rounded-xl border border-gray-200 p-5">
       <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-[#1D6A5B]">
-        {city} · {nights} {nights === 1 ? "night" : "nights"}
+        {hotel.city}
+        {hotel.nights ? ` · ${hotel.nights} ${hotel.nights === 1 ? "night" : "nights"}` : ""}
       </p>
       <p className="flex items-start gap-2 font-semibold text-gray-900">
         <Hotel className="mt-0.5 h-4 w-4 shrink-0 text-gray-400" aria-hidden /> {hotel.name}
       </p>
-      <p className="mt-1 text-sm"><Stars count={hotel.stars} /></p>
+      {hotel.stars && <p className="mt-1 text-sm"><Stars count={hotel.stars} /></p>}
       {distance && <p className="mt-1 text-sm text-gray-600">{distance}</p>}
     </div>
   );
 }
 
-export default async function UmrahPackagePage({ params }: { params: Params }) {
+export default async function PackagePage({ params }: { params: Params }) {
   const { slug } = await params;
   const pkg = await getPackage(slug);
   if (!pkg) notFound();
 
-  const url = `${SITE_URL}/umrah/packages/${pkg.slug}`;
-  const prices = [...pkg.prices].sort((a, b) => SHARING_ORDER.indexOf(a.sharing) - SHARING_ORDER.indexOf(b.sharing));
-  const amounts = prices.map((p) => p.amount);
+  const url = `${SITE_URL}/packages/${pkg.slug}`;
+  const info = categoryInfo(pkg.category);
+  const amounts = pkg.prices.map((p) => p.amount);
   const upcomingDates = pkg.departureDates.filter((d) => d >= new Date().toISOString().slice(0, 10));
+  const basis = priceBasisLabel(pkg.priceBasis);
 
   return (
     <>
@@ -77,9 +83,11 @@ export default async function UmrahPackagePage({ params }: { params: Params }) {
           "@type": "BreadcrumbList",
           itemListElement: [
             { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
-            { "@type": "ListItem", position: 2, name: "Umrah Guide", item: `${SITE_URL}/umrah` },
-            { "@type": "ListItem", position: 3, name: "Umrah Packages", item: `${SITE_URL}/umrah/packages` },
-            { "@type": "ListItem", position: 4, name: pkg.title, item: url },
+            { "@type": "ListItem", position: 2, name: "Packages", item: `${SITE_URL}/packages` },
+            ...(info
+              ? [{ "@type": "ListItem", position: 3, name: info.plural, item: `${SITE_URL}/packages?type=${pkg.category}` }]
+              : []),
+            { "@type": "ListItem", position: info ? 4 : 3, name: pkg.title, item: url },
           ],
         }}
       />
@@ -88,7 +96,9 @@ export default async function UmrahPackagePage({ params }: { params: Params }) {
         data={{
           "@type": "Product",
           name: pkg.title,
-          description: `${pkg.totalNights}-night Umrah package from ${pkg.departureCity}: ${pkg.makkahNights} nights in Makkah, ${pkg.madinahNights} in Madinah.`,
+          description:
+            pkg.summary ??
+            `${formatDuration(pkg.days, pkg.nights)} from ${pkg.departureCity} visiting ${pkg.destinations.join(", ")}.`,
           image: pkg.imageUrls.length ? pkg.imageUrls : undefined,
           brand: { "@type": "Organization", name: pkg.agency.name },
           offers: {
@@ -109,23 +119,32 @@ export default async function UmrahPackagePage({ params }: { params: Params }) {
           <nav aria-label="Breadcrumb" className="mb-6 text-sm text-white/70">
             <Link href="/" className="hover:text-white">Home</Link>
             <span className="mx-2">/</span>
-            <Link href="/umrah" className="hover:text-white">Umrah Guide</Link>
-            <span className="mx-2">/</span>
-            <Link href="/umrah/packages" className="hover:text-white">Packages</Link>
+            <Link href="/packages" className="hover:text-white">Packages</Link>
+            {info && (
+              <>
+                <span className="mx-2">/</span>
+                <Link href={`/packages?type=${pkg.category}`} className="hover:text-white">{info.plural}</Link>
+              </>
+            )}
           </nav>
+          <div className="mb-3"><CategoryBadge category={pkg.category} /></div>
           <h1 className="mb-4 text-3xl font-bold leading-tight md:text-4xl">{pkg.title}</h1>
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-white/85">
-            <Link href={`/umrah/agencies/${pkg.agency.slug}`} className="font-semibold text-white hover:underline">
+            <Link href={`/agencies/${pkg.agency.slug}`} className="font-semibold text-white hover:underline">
               {pkg.agency.name}
             </Link>
             {pkg.agency.isVerified && <VerifiedBadge />}
             <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" aria-hidden /> From {pkg.departureCity}</span>
             <span className="inline-flex items-center gap-1">
-              <Moon className="h-4 w-4" aria-hidden /> {pkg.totalNights} nights
+              <CalendarDays className="h-4 w-4" aria-hidden /> {formatDuration(pkg.days, pkg.nights)}
             </span>
           </div>
+          <p className="mt-3 inline-flex items-start gap-1.5 text-sm text-white/85">
+            <Route className="mt-0.5 h-4 w-4 shrink-0" aria-hidden /> {pkg.destinations.join(" → ")}
+            {pkg.country && <span className="text-white/60">({pkg.country})</span>}
+          </p>
           <p className="mt-5 text-white/85">
-            From <span className="text-3xl font-bold text-white">{formatPrice(pkg.priceFrom, pkg.currency)}</span> per person
+            From <span className="text-3xl font-bold text-white">{formatPrice(pkg.priceFrom, pkg.currency)}</span> {basis}
           </p>
         </div>
       </section>
@@ -142,28 +161,60 @@ export default async function UmrahPackagePage({ params }: { params: Params }) {
             </div>
           )}
 
-          <section>
-            <h2 className="mb-4 text-2xl font-bold text-gray-900">Hotels</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <HotelCard city="Makkah" hotel={pkg.makkahHotel} nights={pkg.makkahNights} />
-              <HotelCard city="Madinah" hotel={pkg.madinahHotel} nights={pkg.madinahNights} />
-            </div>
-          </section>
+          {pkg.summary && <p className="text-lg leading-relaxed text-gray-700">{pkg.summary}</p>}
+
+          {pkg.suitableFor.length > 0 && (
+            <ul className="flex flex-wrap gap-2">
+              {pkg.suitableFor.map((s) => (
+                <li key={s} className="inline-flex items-center gap-1.5 rounded-full bg-[#E8F5F1] px-3 py-1 text-sm text-[#1D6A5B]">
+                  <Users className="h-4 w-4" aria-hidden /> {SUITABLE_FOR[s] ?? s}
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {pkg.itinerary.length > 0 && (
+            <section>
+              <h2 className="mb-4 text-2xl font-bold text-gray-900">Day by day</h2>
+              <ol className="space-y-4 border-l-2 border-[#E8F5F1] pl-6">
+                {pkg.itinerary.map((day, i) => (
+                  <li key={`${i}-${day.title}`} className="relative">
+                    <span className="absolute -left-[33px] flex h-4 w-4 items-center justify-center rounded-full bg-[#1D6A5B]" aria-hidden />
+                    <p className="font-semibold text-gray-900">
+                      <span className="text-[#1D6A5B]">Day {i + 1}:</span> {day.title}
+                    </p>
+                    {day.description && <p className="mt-1 whitespace-pre-line text-gray-700">{day.description}</p>}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
+
+          {pkg.hotels.length > 0 && (
+            <section>
+              <h2 className="mb-4 text-2xl font-bold text-gray-900">Hotels</h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {pkg.hotels.map((hotel) => (
+                  <HotelCard key={`${hotel.city}-${hotel.name}`} hotel={hotel} />
+                ))}
+              </div>
+            </section>
+          )}
 
           <section>
-            <h2 className="mb-4 text-2xl font-bold text-gray-900">Price per person</h2>
+            <h2 className="mb-4 text-2xl font-bold text-gray-900">Prices</h2>
             <div className="overflow-hidden rounded-xl border border-gray-200">
               <table className="w-full text-left text-sm">
                 <thead className="bg-gray-50 text-gray-600">
                   <tr>
-                    <th scope="col" className="px-4 py-3 font-semibold">Room sharing</th>
-                    <th scope="col" className="px-4 py-3 text-right font-semibold">Price per person</th>
+                    <th scope="col" className="px-4 py-3 font-semibold">Option</th>
+                    <th scope="col" className="px-4 py-3 text-right font-semibold first-letter:uppercase">{basis}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {prices.map((p) => (
-                    <tr key={p.sharing}>
-                      <td className="px-4 py-3 capitalize text-gray-900">{p.sharing}</td>
+                  {pkg.prices.map((p) => (
+                    <tr key={p.label}>
+                      <td className="px-4 py-3 text-gray-900 first-letter:uppercase">{p.label}</td>
                       <td className="px-4 py-3 text-right font-semibold text-gray-900">{formatPrice(p.amount, pkg.currency)}</td>
                     </tr>
                   ))}
@@ -227,13 +278,13 @@ export default async function UmrahPackagePage({ params }: { params: Params }) {
                 {pkg.agency.about && <p className="mt-2 text-sm leading-relaxed text-gray-700">{pkg.agency.about}</p>}
                 <dl className="mt-3 grid gap-1 text-sm text-gray-600">
                   {pkg.agency.registrationNumber && (
-                    <div><dt className="inline font-medium text-gray-700">Registration: </dt><dd className="inline">{pkg.agency.registrationNumber}</dd></div>
+                    <div><dt className="inline font-medium text-gray-700">Licence: </dt><dd className="inline">{pkg.agency.registrationNumber}</dd></div>
                   )}
                   {pkg.agency.saudiPartner && (
                     <div><dt className="inline font-medium text-gray-700">Saudi partner: </dt><dd className="inline">{pkg.agency.saudiPartner}</dd></div>
                   )}
                 </dl>
-                <Link href={`/umrah/agencies/${pkg.agency.slug}`} className="mt-3 inline-block text-sm font-semibold text-[#1D6A5B] hover:underline">
+                <Link href={`/agencies/${pkg.agency.slug}`} className="mt-3 inline-block text-sm font-semibold text-[#1D6A5B] hover:underline">
                   All packages from {pkg.agency.name}
                 </Link>
               </div>

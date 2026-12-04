@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { SITE_URL } from '@/lib/constants/site';
 import { client } from '@/lib/sanity';
 import { getFlightRoutes } from '@/lib/flight-routes';
-import { getPackageSitemapEntries } from '@/lib/umrah-packages';
+import { getPackageSitemapEntries } from '@/lib/packages';
 
 export const revalidate = 3600;
 
@@ -13,7 +13,8 @@ const STATIC_PAGES: { path: string; priority: number; weekly?: boolean }[] = [
   { path: '/blog', priority: 0.9, weekly: true },
   { path: '/umrah', priority: 0.9, weekly: true },
   { path: '/flights', priority: 0.7 },
-  { path: '/umrah/packages', priority: 0.8 },
+  { path: '/packages', priority: 0.8 },
+  { path: '/agencies/join', priority: 0.4 },
   { path: '/travel-tips', priority: 0.7 },
   { path: '/about', priority: 0.5 },
   { path: '/contact', priority: 0.5 },
@@ -58,7 +59,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/umrah': newestBlog,
     '/destinations': newest(destinations.map((d) => d.lastModified)),
     '/flights': newest(flightRoutes.map((r) => r.updatedAt)),
-    '/umrah/packages': newest(packageEntries.packages.map((p) => p.updatedAt)),
+    '/packages': newest(packageEntries.packages.map((p) => p.updatedAt)),
   };
 
   return [
@@ -87,13 +88,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
     })),
     ...packageEntries.packages.map((p) => ({
-      url: `${SITE_URL}/umrah/packages/${p.slug}`,
+      url: `${SITE_URL}/packages/${p.slug}`,
       lastModified: p.updatedAt,
       changeFrequency: 'weekly' as const,
       priority: 0.7,
     })),
     ...packageEntries.agencies.map((a) => ({
-      url: `${SITE_URL}/umrah/agencies/${a.slug}`,
+      url: `${SITE_URL}/agencies/${a.slug}`,
       lastModified: a.updatedAt,
       changeFrequency: 'monthly' as const,
       priority: 0.6,

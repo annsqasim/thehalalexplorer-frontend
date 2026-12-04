@@ -1,25 +1,15 @@
-import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { createClient } from "@sanity/client";
 import { SITE_URL } from "@/lib/constants/site";
-import { DISCLAIMER, formatMonth } from "@/lib/umrah-packages";
+import { DISCLAIMER, categoryInfo, formatMonth } from "@/lib/packages";
+import { EMAIL_RE, htmlRows, isPhone, escapeHtml, sendEmail, senderHash, str, textRows, writeClient } from "@/lib/server/forms";
 
 // POST /api/inquiry: a traveller asks an agency about a package.
-// Spec: docs/umrah-packages-module.md ("Inquiry flow").
+// Spec: docs/packages-marketplace.md ("Inquiry flow").
 
 export const dynamic = "force-dynamic";
 
 const RATE_LIMIT = 5; // inquiries per sender per hour
 const SOURCES = ["package-page", "calculator", "agency-page"] as const;
-
-// Server-side only: SANITY_API_TOKEN must never reach the browser.
-const writeClient = createClient({
-  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "46z29k3b",
-  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
-  apiVersion: "2023-08-01",
-  token: process.env.SANITY_API_TOKEN,
-  useCdn: false,
-});
 
 interface InquiryInput {
   packageSlug: string;
@@ -37,10 +27,6 @@ interface InquiryInput {
 
 type Validated = { ok: true; data: InquiryInput } | { ok: false; error: string };
 
-function str(value: unknown, max: number): string {
-  return typeof value === "string" ? value.trim().slice(0, max) : "";
-}
-
 function validate(body: Record<string, unknown>): Validated {
   const name = str(body.name, 80);
   const phone = str(body.phone, 25);
@@ -52,11 +38,10 @@ function validate(body: Record<string, unknown>): Validated {
 
   if (!str(body.packageSlug, 120)) return { ok: false, error: "Missing package." };
   if (name.length < 2) return { ok: false, error: "Please enter your name." };
-  const digits = phone.replace(/\D/g, "");
-  if (!/^[+\d\s()-]+$/.test(phone) || digits.length < 7 || digits.length > 15) {
+  if (!isPhone(phone)) {
     return { ok: false, error: "Please enter a valid phone number, including the country code." };
   }
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Please enter a valid email address." };
+  if (email && !EMAIL_RE.test(email)) return { ok: false, error: "Please enter a valid email address." };
   if (!Number.isInteger(travellers) || travellers < 1 || travellers > 20) {
     return { ok: false, error: "Travellers must be between 1 and 20." };
   }
@@ -81,30 +66,20 @@ function validate(body: Record<string, unknown>): Validated {
   };
 }
 
-function senderHash(request: Request): string {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
-  const salt = process.env.INQUIRY_HASH_SALT || process.env.SANITY_API_TOKEN?.slice(-16) || "the-halal-explorer";
-  return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
-}
-
-const escapeHtml = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-
 interface InquiryTarget {
   _id: string;
   title: string;
   slug: string;
+  category?: string;
   agency: { _id: string; name: string; email?: string };
 }
 
 async function sendAgencyEmail(target: InquiryTarget, input: InquiryInput): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.INQUIRY_FROM_EMAIL;
-  if (!apiKey || !from || !target.agency.email) {
-    console.warn("[inquiry] Email not sent: RESEND_API_KEY, INQUIRY_FROM_EMAIL or the agency email is missing.");
+  if (!target.agency.email) {
+    console.warn("[inquiry] Email not sent: the agency has no email.");
     return false;
   }
-  const url = `${SITE_URL}/umrah/packages/${target.slug}`;
+  const url = `${SITE_URL}/packages/${target.slug}`;
   const rows: [string, string | undefined][] = [
     ["Name", input.name],
     ["Phone", input.phone],
@@ -113,36 +88,19 @@ async function sendAgencyEmail(target: InquiryTarget, input: InquiryInput): Prom
     ["Preferred month", input.preferredMonth ? formatMonth(input.preferredMonth) : undefined],
     ["Message", input.message],
   ];
-  const filled = rows.filter((r): r is [string, string] => Boolean(r[1]));
   const html = `
     <p>Assalamu alaikum ${escapeHtml(target.agency.name)},</p>
     <p>You have a new inquiry about <a href="${url}">${escapeHtml(target.title)}</a> from The Halal Explorer.</p>
-    <table cellpadding="6" style="border-collapse:collapse">
-      ${filled.map(([k, v]) => `<tr><td style="color:#555"><strong>${k}</strong></td><td>${escapeHtml(v).replace(/\n/g, "<br>")}</td></tr>`).join("")}
-    </table>
+    ${htmlRows(rows)}
     <p>Please contact the traveller directly${input.email ? " (reply to this email to reach them)" : ""}.</p>
     <hr><p style="color:#777;font-size:12px">${escapeHtml(DISCLAIMER)}</p>`;
-  const text = `New inquiry about "${target.title}" (${url})\n\n${filled.map(([k, v]) => `${k}: ${v}`).join("\n")}\n\n${DISCLAIMER}`;
-
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        from,
-        to: [target.agency.email],
-        reply_to: input.email,
-        subject: `New Umrah inquiry: ${target.title}`,
-        html,
-        text,
-      }),
-    });
-    if (!res.ok) console.error("[inquiry] Resend error", res.status, await res.text());
-    return res.ok;
-  } catch (error) {
-    console.error("[inquiry] Resend request failed", error);
-    return false;
-  }
+  return sendEmail({
+    to: target.agency.email,
+    replyTo: input.email,
+    subject: `New ${categoryInfo(target.category)?.label ?? "package"} inquiry: ${target.title}`,
+    html,
+    text: `New inquiry about "${target.title}" (${url})\n\n${textRows(rows)}\n\n${DISCLAIMER}`,
+  });
 }
 
 export async function POST(request: Request) {
@@ -177,10 +135,11 @@ export async function POST(request: Request) {
 
   const today = new Date().toISOString().slice(0, 10);
   const target = await writeClient.fetch<InquiryTarget | null>(
-    `*[_type == "umrahPackage" && slug.current == $slug && !(_id in path("drafts.**"))
-      && isActive != false && (!defined(validUntil) || validUntil >= $today)
+    `*[_type == "tourPackage" && slug.current == $slug && !(_id in path("drafts.**"))
+      && coalesce(status, "approved") == "approved" && isActive != false
+      && (!defined(validUntil) || validUntil >= $today)
       && agency->isActive != false && agency->isVerified == true][0]{
-      _id, title, "slug": slug.current, "agency": agency->{_id, name, email}
+      _id, title, "slug": slug.current, category, "agency": agency->{_id, name, email}
     }`,
     { slug: input.packageSlug, today }
   );
@@ -190,6 +149,7 @@ export async function POST(request: Request) {
     _type: "inquiry",
     package: { _type: "reference", _ref: target._id },
     agency: { _type: "reference", _ref: target.agency._id },
+    category: target.category,
     name: input.name,
     phone: input.phone,
     email: input.email,

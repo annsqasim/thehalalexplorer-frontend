@@ -14,6 +14,7 @@ const pages = [
   { name: "Destinations", path: "/destinations" },
   { name: "Blog", path: "/blog" },
   { name: "Umrah Guide", path: "/umrah" },
+  { name: "Packages", path: "/packages" },
   { name: "Flights", path: "/flights" },
   { name: "Travel Tips", path: "/travel-tips" },
   { name: "About", path: "/about" },
@@ -37,7 +38,7 @@ export default function Navbar() {
           />
         </Link>
 
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden lg:flex items-center gap-5 xl:gap-8">
           {pages.map((page) => {
             const isActive = pathname === page.path;
             return (
@@ -45,7 +46,7 @@ export default function Navbar() {
                 key={page.name}
                 href={page.path}
                 className={cn(
-                  "text-sm font-medium transition-colors",
+                  "whitespace-nowrap text-sm font-medium transition-colors",
                   isActive ? "text-primary" : "text-slate-700 dark:text-slate-300 hover:text-primary"
                 )}
               >
@@ -70,12 +71,12 @@ export default function Navbar() {
             asChild
             variant="ghost"
             size="icon"
-            className="rounded-full md:flex hidden"
+            className="rounded-full lg:flex hidden"
           >
             <Link href="/destinations">Explore</Link>
           </Button>
           <button
-            className="md:hidden p-2 rounded-full text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+            className="lg:hidden p-2 rounded-full text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
             onClick={() => setIsOpen(!isOpen)}
             aria-label="Toggle menu"
           >
@@ -85,7 +86,7 @@ export default function Navbar() {
       </div>
 
       {isOpen && (
-        <div className="md:hidden py-4 px-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        <div className="lg:hidden py-4 px-6 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <div className="flex flex-col gap-1">
             {pages.map((page) => {
               const isActive = pathname === page.path;
