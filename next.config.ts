@@ -54,6 +54,11 @@ const nextConfig: NextConfig = {
       { source: '/blog/top-muslim-friendly-cities-europe-2025', destination: '/blog', permanent: true },
       { source: '/blog/travel-apps-prayer-rooms', destination: '/blog/how-to-find-prayer-spaces-when-traveling', permanent: true },
       { source: '/blog/ultimate-halal-foodie-guide-marrakech', destination: '/destinations/marrakech', permanent: true },
+      // Umrah packages became a general packages marketplace. Query strings
+      // (e.g. ?from=karachi) are passed through by Next.js.
+      { source: '/umrah/packages', destination: '/packages?type=umrah', permanent: true },
+      { source: '/umrah/packages/:slug', destination: '/packages/:slug', permanent: true },
+      { source: '/umrah/agencies/:slug', destination: '/agencies/:slug', permanent: true },
       // Solo-travel posts competed for the same queries; merged into one guide
       { source: '/blog/muslim-solo-female-travel-safety-guide-destinations', destination: '/blog/muslim-women-solo-travel-guide-2026', permanent: true },
       { source: '/blog/halal-friendly-solo-travel-safety-planning-tips', destination: '/blog/muslim-women-solo-travel-guide-2026', permanent: true },

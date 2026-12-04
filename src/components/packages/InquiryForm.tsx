@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { CheckCircle2, MessageCircle } from "lucide-react";
-import { formatMonth, whatsappLink } from "@/lib/umrah-packages-format";
+import { formatMonth, whatsappLink } from "@/lib/packages-format";
 
 interface Props {
   packageSlug: string;
