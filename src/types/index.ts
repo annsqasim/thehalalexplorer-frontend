@@ -19,16 +19,42 @@ export interface DestinationRatings {
   safety?: number;
 }
 
+export type HalalStatus = "certified" | "muslim-owned" | "all-halal" | "options";
+
 export interface HalalFoodItem {
   emoji?: string;
   name: string;
   description?: string;
+  area?: string;
+  halalStatus?: HalalStatus;
+  priceLevel?: number;
+  mapsUrl?: string;
 }
 
 export interface MosqueItem {
   name: string;
   description?: string;
   isLandmark?: boolean;
+  area?: string;
+  mapsUrl?: string;
+}
+
+export interface MarketItem {
+  emoji?: string;
+  name: string;
+  description?: string;
+  area?: string;
+  bestFor?: string;
+  hours?: string;
+  mapsUrl?: string;
+}
+
+export interface NearbyPlace {
+  name: string;
+  description?: string;
+  distance?: string;
+  mapsUrl?: string;
+  destination?: { slug?: { current?: string } } | null;
 }
 
 export interface AffiliateProductField {
@@ -68,6 +94,8 @@ export interface Destination {
   halalFoodRating?: number;
   prayerFacilities?: string;
   mosqueItems?: MosqueItem[];
+  marketItems?: MarketItem[];
+  nearbyPlaces?: NearbyPlace[];
   bestTimeToVisit?: string;
   travelTips?: string[];
   quickFacts?: DestinationQuickFacts;
