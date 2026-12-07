@@ -76,6 +76,9 @@ export const metadata: Metadata = {
 
 const ADSENSE_CLIENT = process.env.NEXT_PUBLIC_ADSENSE_CLIENT; // ca-pub-...
 const GOOGLE_SITE_VERIFICATION = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION; // the exact token Google gave you
+// Google Tag Manager container. GA4 is configured as a tag inside this container.
+const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-WN6FSWVK";
+const LOAD_GTM = process.env.NODE_ENV === "production" && /^GTM-[A-Z0-9]+$/.test(GTM_ID);
 
 export default function RootLayout({
   children,
@@ -90,6 +93,22 @@ export default function RootLayout({
         )}
       </head>
       <body className={`${plusJakarta.className} antialiased text-slate-800`}>
+        {LOAD_GTM && (
+          <>
+            <Script id="gtm" strategy="afterInteractive">
+              {`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s);j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${GTM_ID}');`}
+            </Script>
+            <noscript>
+              <iframe
+                src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+                height="0"
+                width="0"
+                style={{ display: "none", visibility: "hidden" }}
+              />
+            </noscript>
+          </>
+        )}
         <JsonLd
           data={{
             '@type': 'Organization',
