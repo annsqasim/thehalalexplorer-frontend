@@ -14,6 +14,8 @@ const destinationFields = `
     halalFoodItems,
     prayerFacilities,
     mosqueItems,
+    marketItems,
+    nearbyPlaces[]{ name, description, distance, mapsUrl, destination->{ slug } },
     bestTimeToVisit,
     travelTips,
     quickFacts,

@@ -11,7 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { DestinationAffiliateGrid } from "@/components/DestinationAffiliateGrid";
-import { RatingRow, FoodItem, MosqueItem } from "@/components/destination-items";
+import { RatingRow, FoodCard, MosqueCard, MarketCard, NearbyPlaceCard, PlaceGrid } from "@/components/destination-items";
 import { BookingComCard, NearbyDestinationsCard } from "@/components/destination-sidebar";
 import {
   Info,
@@ -22,6 +22,8 @@ import {
   Heart,
   ArrowRight,
   Compass,
+  ShoppingBag,
+  Map as MapIcon,
 } from "lucide-react";
 import { getIATA } from "@/lib/travel-data";
 import { BookingCtaCard } from "@/components/booking/BookingCtaCard";
@@ -183,6 +185,9 @@ export default async function DestinationDetailPage({
   const hasHalalFood = Boolean(destination.halalFoodInfo || destination.halalFoodItems?.length);
   const hasPrayerFacilities = Boolean(destination.prayerFacilities || destination.mosqueItems?.length);
   const safetyLevel = destination.quickFacts?.safety;
+  const markets = destination.marketItems ?? [];
+  const nearbyPlaces = destination.nearbyPlaces ?? [];
+  const place = { city: destination.name, country: destination.country };
 
   // Fetch related blog posts for internal linking (SEO)
   const relatedBlogs = await getRelatedBlogPosts(destination.name, destination.country);
@@ -196,6 +201,8 @@ export default async function DestinationDetailPage({
     whyMuslimsLoveIt.length > 0 && { id: "why-muslims-love", label: "Why Muslims Love It" },
     hasHalalFood && { id: "halal-food", label: "Halal Food" },
     hasPrayerFacilities && { id: "prayer-facilities", label: "Prayer Facilities" },
+    markets.length > 0 && { id: "markets", label: "Markets" },
+    nearbyPlaces.length > 0 && { id: "nearby", label: "Day Trips" },
     travelTips.length > 0 && { id: "travel-tips", label: "Travel Tips" },
     destination.bestTimeToVisit && { id: "best-time", label: "Best Time to Visit" },
     { id: "plan-your-trip", label: "Plan Your Trip" },
@@ -351,11 +358,23 @@ export default async function DestinationDetailPage({
                 icon={<Utensils className="h-6 w-6" />}
               >
                 {destination.halalFoodItems && destination.halalFoodItems.length > 0 ? (
-                  <div className="space-y-3">
-                    {destination.halalFoodItems.map((item, idx) => (
-                      <FoodItem key={idx} item={item} />
-                    ))}
-                  </div>
+                  <>
+                    <PlaceGrid>
+                      {destination.halalFoodItems.map((item, idx) => (
+                        <FoodCard key={idx} item={item} {...place} />
+                      ))}
+                    </PlaceGrid>
+                    {destination.halalFoodInfo && (
+                      <details className="mt-4 rounded-xl border border-gray-200 bg-white p-4 text-gray-700">
+                        <summary className="cursor-pointer text-sm font-semibold text-[#1D6A5B]">
+                          More about halal food in {destination.name}
+                        </summary>
+                        <div className="mt-3">
+                          <FormattedProse text={destination.halalFoodInfo} />
+                        </div>
+                      </details>
+                    )}
+                  </>
                 ) : (
                   <FormattedProse text={destination.halalFoodInfo!} />
                 )}
@@ -369,14 +388,54 @@ export default async function DestinationDetailPage({
                 icon={<MapPin className="h-6 w-6" />}
               >
                 {destination.mosqueItems && destination.mosqueItems.length > 0 ? (
-                  <div className="space-y-3">
-                    {destination.mosqueItems.map((item, idx) => (
-                      <MosqueItem key={idx} item={item} />
-                    ))}
-                  </div>
+                  <>
+                    <PlaceGrid>
+                      {destination.mosqueItems.map((item, idx) => (
+                        <MosqueCard key={idx} item={item} {...place} />
+                      ))}
+                    </PlaceGrid>
+                    {destination.prayerFacilities && (
+                      <details className="mt-4 rounded-xl border border-gray-200 bg-white p-4 text-gray-700">
+                        <summary className="cursor-pointer text-sm font-semibold text-[#1D6A5B]">
+                          More about praying in {destination.name}
+                        </summary>
+                        <div className="mt-3">
+                          <FormattedProse text={destination.prayerFacilities} />
+                        </div>
+                      </details>
+                    )}
+                  </>
                 ) : (
                   <FormattedProse text={destination.prayerFacilities!} />
                 )}
+              </ContentSection>
+            )}
+
+            {markets.length > 0 && (
+              <ContentSection
+                id="markets"
+                title={`Markets & Shopping in ${destination.name}`}
+                icon={<ShoppingBag className="h-6 w-6" />}
+              >
+                <PlaceGrid>
+                  {markets.map((item, idx) => (
+                    <MarketCard key={idx} item={item} {...place} />
+                  ))}
+                </PlaceGrid>
+              </ContentSection>
+            )}
+
+            {nearbyPlaces.length > 0 && (
+              <ContentSection
+                id="nearby"
+                title={`Day Trips & Nearby Areas`}
+                icon={<MapIcon className="h-6 w-6" />}
+              >
+                <PlaceGrid>
+                  {nearbyPlaces.map((item, idx) => (
+                    <NearbyPlaceCard key={idx} item={item} {...place} />
+                  ))}
+                </PlaceGrid>
               </ContentSection>
             )}
 
