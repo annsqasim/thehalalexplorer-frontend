@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         Privacy Policy
       </h1>
       <p className="text-sm text-slate-500 dark:text-slate-400 mb-8">
-        Last updated: February 2025
+        Last updated: December 2026
       </p>
 
       <div className="prose prose-slate dark:prose-invert max-w-none space-y-8">
@@ -36,7 +36,10 @@ export default function PrivacyPage() {
         <section>
           <h2 className="text-2xl font-bold text-slate-900 dark:text-white mt-8 mb-4">2. Information We Collect</h2>
           <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-            We may collect information you provide (e.g. when you contact us or subscribe to a newsletter), and automatically collected information such as IP address, browser type, and usage data. We may use cookies and similar technologies to improve the site and for analytics.
+            We may collect information you provide (e.g. when you contact us, subscribe to a newsletter, send an inquiry about a package or apply to list your agency), and automatically collected information such as IP address, browser type, and usage data. We use cookies and similar technologies to improve the site and for analytics, including Google Analytics (loaded through Google Tag Manager) and Vercel Analytics.
+          </p>
+          <p className="text-slate-600 dark:text-slate-400 leading-relaxed mt-4">
+            To stop spam, our inquiry and agency forms store a one-way, salted hash of your IP address rather than the address itself, and use it only to limit how many forms can be sent from one connection.
           </p>
         </section>
 
@@ -56,7 +59,10 @@ export default function PrivacyPage() {
             We do not sell your personal information. We may share data with service providers who assist in operating the site, or when required by law.
           </p>
           <p className="text-slate-600 dark:text-slate-400 leading-relaxed mt-4">
-            When you send an inquiry about an Umrah package, we share the details you enter (your name, phone number, email if given, number of travellers, preferred month and message) with the agency that listed that package, so they can contact you. We keep a copy of each inquiry to track how many inquiries each agency receives. Packages are sold by the agency, not by The Halal Explorer.
+            <strong>Package inquiries.</strong> When you send an inquiry about a package (for example Umrah, Hajj, a family tour or a holiday), we share the details you enter (your name, phone number, email if given, number of travellers, preferred month and message) with the agency that listed that package, by email, so they can contact you. The agency then handles your information under its own privacy policy. We keep a copy of each inquiry to track how many inquiries each agency receives. Packages are sold by the agency, not by The Halal Explorer.
+          </p>
+          <p className="text-slate-600 dark:text-slate-400 leading-relaxed mt-4">
+            <strong>Agency applications.</strong> When a travel agency applies to list packages, we use the details it gives us (including the contact person&apos;s name, phone number and email, and the agency&apos;s licence number) to review the application and to send it inquiries. We never show the agency&apos;s email, contact person or contact phone on the site. Once approved, the agency&apos;s name, city, description, website and any WhatsApp number it gives us for travellers are shown publicly on its agency page.
           </p>
         </section>
 

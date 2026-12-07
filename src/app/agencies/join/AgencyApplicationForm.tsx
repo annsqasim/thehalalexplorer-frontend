@@ -80,6 +80,11 @@ export function AgencyApplicationForm() {
           JazakAllah khair. We'll check your licence and contact you within a few working days. Once you're approved,
           we'll set up your packages and send you inquiries from travellers.
         </p>
+        <p className="text-gray-700">
+          After approval, you can add our{" "}
+          <a href="/partner/badge" className="font-medium text-[#1D6A5B] underline">Verified Agency badge</a> to your
+          website.
+        </p>
       </div>
     );
   }

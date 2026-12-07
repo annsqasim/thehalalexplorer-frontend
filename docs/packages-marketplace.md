@@ -85,6 +85,7 @@ Enforced in every query in `src/lib/packages.ts`: a package shows only when it i
 - `/packages/[slug]`: package detail with itinerary, hotels, price options, departures, inclusions, agency card, inquiry form and WhatsApp button. JSON-LD: `BreadcrumbList` and `Product` with an `AggregateOffer`; no ratings until we have real reviews.
 - `/agencies/[slug]`: agency profile with its packages.
 - `/agencies/join`: agency application form.
+- `/partner/badge`: embed code for the "Verified agency on The Halal Explorer" badge (`public/badges/*.svg`), linking to the agency's page. Not indexed. Send it to agencies when you approve them: each badge is a backlink.
 - `/umrah` shows the three cheapest Umrah packages and links to `/packages?type=umrah`.
 - Redirects (permanent): `/umrah/packages` to `/packages?type=umrah` (query strings carry over), `/umrah/packages/:slug` to `/packages/:slug`, `/umrah/agencies/:slug` to `/agencies/:slug`.
 
@@ -100,6 +101,7 @@ Enforced in every query in `src/lib/packages.ts`: a package shows only when it i
 2. `POST /api/agency-application` validates input, rate-limits by IP hash (3 per day), rejects a second application with the same email, and creates an `agency` with `applicationStatus: "pending"`, `isVerified: false` and `isActive: false`, so nothing shows on the site.
 3. If `AGENCY_APPLICATIONS_EMAIL` is set, we get an email with the details and a link to the agency in Studio (`SANITY_STUDIO_URL`).
 4. In Studio we check the licence, set `isVerified`, `isActive` and `applicationStatus: "approved"`, and enter their packages (until phase 2).
+5. We email the agency its page link and ask it to add the badge from `/partner/badge`.
 
 ## Environment variables
 
@@ -116,7 +118,7 @@ Enforced in every query in `src/lib/packages.ts`: a package shows only when it i
 - Only agencies with a verified government or tourism licence are shown, and for Umrah and Hajj, a Saudi Umrah partner.
 - Every package page and inquiry email carries the disclaimer: "Packages are sold by the agency, not by The Halal Explorer. Check the agency's registration and get the final price and terms in writing before you pay."
 - Agency email addresses and contact details are never rendered on the site.
-- To do: update `/privacy` to say inquiry details are shared with the chosen agency, and `/terms` with listing rules for agencies.
+- `/privacy` covers sharing inquiries with agencies and agency application data; `/terms` covers packages being sold by agencies and the rules for agencies (sections 6 and 7).
 
 ## Phase 2: agency portal
 
