@@ -129,7 +129,7 @@ export async function getHomepageData() {
 
 export async function getLatestBlogPosts(limit = 3) {
   // Posts without publishedAt used to sort to the top; fall back to _createdAt
-  const query = `*[_type in ["blog","blogPost"] && defined(slug.current)] | order(coalesce(publishedAt, _createdAt) desc)[0...${limit}]{
+  const query = `*[_type == "blog" && defined(slug.current)] | order(coalesce(publishedAt, _createdAt) desc)[0...${limit}]{
     _id, title, slug, shortDescription, categories, readTime,
     mainImage{ asset->{ url } }
   }`;
@@ -147,7 +147,7 @@ export async function getAllBlogPosts() {
 }
 
 export async function getBlogBySlug(slug: string) {
-  const query = `*[_type in ["blog","blogPost"] && slug.current == $slug][0]{
+  const query = `*[_type == "blog" && slug.current == $slug][0]{
     _id, title, slug { current }, shortDescription,
     mainImage{ asset->{ url } }, seoImage{ asset->{ url } },
     author, "publishedAt": coalesce(publishedAt, _createdAt), _updatedAt, categories,
@@ -198,7 +198,7 @@ export async function getBlogBySlug(slug: string) {
 }
 
 export async function getAllBlogSlugs() {
-  const query = `*[_type in ["blog","blogPost"] && defined(slug.current)][].slug.current`;
+  const query = `*[_type == "blog" && defined(slug.current)][].slug.current`;
   return await client.fetch<string[]>(query);
 }
 
