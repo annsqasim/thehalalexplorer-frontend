@@ -1,5 +1,8 @@
 /**
- * Travelpayouts provider: Aviasales (flights), Hotellook (hotels), Klook (tours).
+ * Travelpayouts provider: Aviasales (flights), Klook (hotels and tours).
+ *
+ * Hotellook closed in October 2025, so hotel buttons now go to Klook hotels
+ * through a Travelpayouts deep link (campaign 137 is Klook in Travelpayouts).
  *
  * This is the ONLY file that knows Travelpayouts exists. To remove it, set
  * NEXT_PUBLIC_TRAVEL_PROVIDER=none (or another provider) and delete this file
@@ -16,13 +19,60 @@ const LINKS = {
   flights: "https://aviasales.tpx.gr/4Ren7XoF",
   tours: "https://klook.tpx.gr/Umtvtii4",
   // Add these once they are generated in the Travelpayouts dashboard
-  hotels: "",
   insurance: "",
   cars: "",
 };
 
 const MARKER = process.env.NEXT_PUBLIC_TP_MARKER || "757826";
 const TRS = process.env.NEXT_PUBLIC_TP_TRS || "556314";
+
+/** Travelpayouts deep link to Klook: campaign 137 is Klook, p=4110 its link promo. */
+const KLOOK_CAMPAIGN_ID = "137";
+const KLOOK_PROMO_ID = "4110";
+
+/**
+ * Klook hotel city ids (the same ids Klook uses in its /destination/c<id>-<city>/
+ * pages). Each was checked by searching Klook hotels for that city. A city that
+ * is not listed goes to Klook's hotels home page, which is still tracked.
+ */
+const KLOOK_HOTEL_CITY_IDS: Record<string, string> = {
+  makkah: "701877",
+  mecca: "701877",
+  madinah: "701873",
+  medina: "701873",
+  dubai: "78",
+  singapore: "6",
+  london: "106",
+  "new york": "93",
+  "new york city": "93",
+  chicago: "701807",
+};
+
+function klookDeepLink(target: string): string {
+  return withParams("https://tp.media/r", {
+    campaign_id: KLOOK_CAMPAIGN_ID,
+    marker: MARKER,
+    p: KLOOK_PROMO_ID,
+    trs: TRS,
+    u: target,
+  });
+}
+
+function klookHotelsUrl(destinationName?: string): string {
+  const name = destinationName?.trim();
+  const cityId = name ? KLOOK_HOTEL_CITY_IDS[name.toLowerCase()] : undefined;
+  if (!name || !cityId) return "https://www.klook.com/hotels/";
+  return withParams("https://www.klook.com/hotels/searchresult/", {
+    city_id: cityId,
+    stype: "city",
+    svalue: cityId,
+    title: name,
+    override: name,
+    room_num: "1",
+    adult_num: "2",
+    child_num: "0",
+  });
+}
 
 /** Fare data is cached for a day; Aviasales prices are themselves up to 48 hours old. */
 const FARE_REVALIDATE_SECONDS = 60 * 60 * 24;
@@ -45,9 +95,9 @@ function bookingLink(product: BookingProduct, query: BookingQuery = {}): string 
       });
     case "tours":
       return withParams(LINKS.tours, { query: query.destinationName });
-    // Untracked fallbacks until the tracked links are generated: these earn nothing
     case "hotels":
-      return LINKS.hotels || "https://hotellook.com";
+      return klookDeepLink(klookHotelsUrl(query.destinationName));
+    // Untracked fallbacks until the tracked links are generated: these earn nothing
     case "insurance":
       return LINKS.insurance || "https://www.worldnomads.com";
     case "cars":
@@ -58,9 +108,10 @@ function bookingLink(product: BookingProduct, query: BookingQuery = {}): string 
 function widgetScript(kind: WidgetKind): string | null {
   const common = `currency=USD&trs=${TRS}&shmarker=${MARKER}.thx&powered_by=true`;
   switch (kind) {
-    // Hotellook widget (promo 4497). It does not take a city, so it shows the same list everywhere.
+    // The Hotellook hotel widget stopped working when Hotellook closed (October 2025),
+    // so no hotel widget is shown. The hotel buttons link to Klook instead.
     case "hotels":
-      return `https://tpwgts.com/content?${common}&locale=en&city_id=2&category=4&amount=3&campaign_id=137&promo_id=4497`;
+      return null;
     case "tours":
       return `https://tpwgts.com/content?${common}&product=&language=en&layout=horizontal&campaign_id=89&promo_id=3948`;
   }
@@ -118,7 +169,7 @@ export const travelpayouts: TravelProvider = {
   id: "travelpayouts",
   attribution: "Powered by Aviasales via Travelpayouts",
   isAffiliate: true,
-  affiliateHosts: ["tpx.gr", "aviasales.com", "hotellook.com", "klook.com", "kkday.com", "tpwgts.com"],
+  affiliateHosts: ["tpx.gr", "tp.media", "aviasales.com", "klook.com", "kkday.com", "tpwgts.com"],
   bookingLink,
   widgetScript,
   getRouteFares,
