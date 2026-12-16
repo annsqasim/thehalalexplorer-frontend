@@ -11,7 +11,10 @@ import { Clock, User } from "lucide-react";
 import { PLACEHOLDER_IMAGE } from "@/lib/constants";
 import { SITE_URL , DEFAULT_OG_IMAGE } from "@/lib/constants/site";
 
-export const revalidate = 60;
+// Content changes are pushed instantly by the Sanity webhook (/api/revalidate);
+// this daily refresh is only a fallback. Short intervals made every crawler
+// visit regenerate the page and ran up Vercel ISR usage.
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   title: "Halal Travel Blog: Tips & Guides | The Halal Explorer",

@@ -13,7 +13,8 @@ import { getPackages } from "@/lib/packages";
 import { PackageCard } from "@/components/packages/PackageCard";
 import type { Blog } from "@/types";
 
-export const revalidate = 300;
+// Updated instantly by the Sanity webhook (/api/revalidate); hourly is a fallback.
+export const revalidate = 3600;
 
 const PAGE_URL = `${SITE_URL}/umrah`;
 const TITLE = "Umrah Guide 2026: Plan, Book and Perform Umrah Step by Step";

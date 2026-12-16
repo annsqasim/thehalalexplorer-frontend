@@ -20,7 +20,8 @@ import {
   type PackageFilters,
 } from "@/lib/packages";
 
-export const revalidate = 300;
+// Updated instantly by the Sanity webhook (/api/revalidate); hourly is a fallback.
+export const revalidate = 3600;
 
 const PAGE_URL = `${SITE_URL}/packages`;
 

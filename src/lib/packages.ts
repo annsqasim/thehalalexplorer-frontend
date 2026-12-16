@@ -161,7 +161,7 @@ const cardFields = `
 `;
 
 // Listings change rarely; inquiries are never cached.
-const CACHE = { next: { revalidate: 300, tags: ["tourPackage"] } };
+const CACHE = { next: { revalidate: 3600, tags: ["tourPackage"] } };
 
 export async function getPackages(filters: PackageFilters = {}): Promise<PackageCard[]> {
   const duration = filters.duration ? DURATIONS[filters.duration] : null;
