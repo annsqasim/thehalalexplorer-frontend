@@ -9,7 +9,8 @@ import { PackageCard, VerifiedBadge } from "@/components/packages/PackageCard";
 import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/constants/site";
 import { DISCLAIMER, categoryInfo, getAgency, getPackages } from "@/lib/packages";
 
-export const revalidate = 300;
+// Updated instantly by the Sanity webhook (/api/revalidate); hourly is a fallback.
+export const revalidate = 3600;
 
 type Params = Promise<{ slug: string }>;
 

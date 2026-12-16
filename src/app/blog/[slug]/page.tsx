@@ -31,7 +31,10 @@ import _get from "lodash/get";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/constants/site";
 
-export const revalidate = 60;
+// Content changes are pushed instantly by the Sanity webhook (/api/revalidate);
+// this daily refresh is only a fallback. Short intervals made every crawler
+// visit regenerate the page and ran up Vercel ISR usage.
+export const revalidate = 86400;
 
 export async function generateStaticParams() {
   const slugs = await getAllBlogSlugs();

@@ -20,7 +20,8 @@ import {
   type PackageHotel,
 } from "@/lib/packages";
 
-export const revalidate = 300;
+// Updated instantly by the Sanity webhook (/api/revalidate); hourly is a fallback.
+export const revalidate = 3600;
 
 type Params = Promise<{ slug: string }>;
 
