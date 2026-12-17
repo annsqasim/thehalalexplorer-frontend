@@ -28,7 +28,7 @@ export default function BadgePage() {
         packages and send you inquiries.
       </p>
       <p className="mb-8 text-sm text-gray-500">
-        Only for approved agencies. Not approved yet? <Link href="/agencies/join" className="text-[#1D6A5B] underline">Apply to list your packages</Link>.
+        Only for approved agencies. <Link href="/partner/login" className="text-[#1D6A5B] underline">Sign in to the agency portal</Link> to manage your packages. Not approved yet? <Link href="/agencies/join" className="text-[#1D6A5B] underline">Apply to list your packages</Link>.
       </p>
       <BadgeCode siteUrl={SITE_URL} />
     </div>

@@ -19,6 +19,39 @@ export type PackageCategory = (typeof PACKAGE_CATEGORIES)[number]["value"];
 
 export const PILGRIMAGE: PackageCategory[] = ["umrah", "hajj"];
 
+/** Keep in sync with DEPARTURE_CITIES in the CMS repo (schemaTypes/packageCategories.js). */
+export const DEPARTURE_CITIES = [
+  "Karachi",
+  "Lahore",
+  "Islamabad",
+  "Rawalpindi",
+  "Peshawar",
+  "Multan",
+  "Faisalabad",
+  "Quetta",
+  "Singapore",
+  "Other",
+] as const;
+
+/** Inclusion options, as in the CMS tourPackage schema. */
+export const PACKAGE_INCLUDES = [
+  "visa",
+  "flights",
+  "airport transfers",
+  "transport",
+  "Makkah–Madinah transport",
+  "Haramain train",
+  "jeep safari",
+  "hotel stay",
+  "breakfast",
+  "half board",
+  "full board",
+  "guide",
+  "Ziyarat",
+  "entry tickets",
+  "insurance",
+] as const;
+
 export function categoryInfo(value?: string) {
   return PACKAGE_CATEGORIES.find((c) => c.value === value);
 }

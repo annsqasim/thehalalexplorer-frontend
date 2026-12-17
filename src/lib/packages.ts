@@ -14,18 +14,6 @@ import type { PackageCategory, PackageCurrency, PriceBasis } from "@/lib/package
 
 export * from "@/lib/packages-format";
 
-export const DEPARTURE_CITIES = [
-  "Karachi",
-  "Lahore",
-  "Islamabad",
-  "Rawalpindi",
-  "Peshawar",
-  "Multan",
-  "Faisalabad",
-  "Quetta",
-  "Singapore",
-  "Other",
-] as const;
 export const CURRENCIES: PackageCurrency[] = ["PKR", "USD"];
 
 /** Trip length buckets for the duration filter. */
