@@ -39,6 +39,9 @@ export default function JoinPage() {
             Reach Muslim travellers planning Umrah, Hajj, family trips to the northern areas, heritage tours and halal
             holidays. Listing is free while we launch.
           </p>
+          <p className="mt-4 text-sm text-white/70">
+            Already approved? <Link href="/partner/login" className="font-medium text-white underline">Sign in to the agency portal</Link>.
+          </p>
         </div>
       </section>
 

@@ -22,7 +22,7 @@ This started as an Umrah-only module (the first version of this spec). It was ge
 | --- | --- | --- |
 | 1. Marketplace | Generic `tourPackage` schema, `/packages` with type filters, package and agency pages, inquiry form and API, email to agency | Done |
 | 1b. Agency applications | Public `/agencies/join` form creates a pending agency in Sanity; we verify and approve in Studio and enter their packages | Done |
-| 2. Agency portal | Approved agencies sign in, create and edit their own packages (saved as `status: "pending"` until we approve), see their inquiries and update their status | Next. Needs an auth provider (Clerk recommended) |
+| 2. Agency portal | Approved agencies sign in at `/partner`, create and edit their own packages (saved as Sanity drafts until we publish), pause them, see their inquiries and update their status | Done |
 | 3. Monetise | Free while we launch, then per-inquiry fee or monthly plan; paid featured packages; monthly lead report per agency | Later |
 
 ## Sanity schemas
@@ -100,7 +100,7 @@ Enforced in every query in `src/lib/packages.ts`: a package shows only when it i
 1. The agency fills `/agencies/join`: name, city, country, package types offered, licence number, Saudi partner (only when offering Umrah or Hajj), contact person, email, phone, optional WhatsApp, website, about and message, plus a confirmation checkbox and a honeypot.
 2. `POST /api/agency-application` validates input, rate-limits by IP hash (3 per day), rejects a second application with the same email, and creates an `agency` with `applicationStatus: "pending"`, `isVerified: false` and `isActive: false`, so nothing shows on the site.
 3. If `AGENCY_APPLICATIONS_EMAIL` is set, we get an email with the details and a link to the agency in Studio (`SANITY_STUDIO_URL`).
-4. In Studio we check the licence, set `isVerified`, `isActive` and `applicationStatus: "approved"`, and enter their packages (until phase 2).
+4. In Studio we check the licence, set `isVerified`, `isActive` and `applicationStatus: "approved"`, and tell the agency to sign in at `/partner/login` to add its packages.
 5. We email the agency its page link and ask it to add the badge from `/partner/badge`.
 
 ## Environment variables
@@ -109,9 +109,10 @@ Enforced in every query in `src/lib/packages.ts`: a package shows only when it i
 | --- | --- | --- |
 | `SANITY_API_TOKEN` | both form routes | write token, server only |
 | `RESEND_API_KEY`, `INQUIRY_FROM_EMAIL` | all emails | without them, records are still saved and a warning is logged |
-| `AGENCY_APPLICATIONS_EMAIL` | agency applications | where new applications are announced |
+| `AGENCY_APPLICATIONS_EMAIL` | agency applications, portal submissions | where new applications are announced |
 | `SANITY_STUDIO_URL` | agency applications | e.g. `https://thehalalexplorer.sanity.studio`, for the review link |
 | `INQUIRY_HASH_SALT` | both form routes | optional salt for IP hashes |
+| `PARTNER_SESSION_SECRET` | agency portal | 32+ random characters for signing sign-in links and sessions; the portal is closed without it. Changing it signs every agency out |
 
 ## Trust and legal
 
@@ -120,12 +121,27 @@ Enforced in every query in `src/lib/packages.ts`: a package shows only when it i
 - Agency email addresses and contact details are never rendered on the site.
 - `/privacy` covers sharing inquiries with agencies and agency application data; `/terms` covers packages being sold by agencies and the rules for agencies (sections 6 and 7).
 
-## Phase 2: agency portal
+## Agency portal (phase 2)
 
-- Auth: Clerk (hosted, free tier, email magic links) or Auth.js. Link a signed-in user to an `agency` by its `email`.
-- Pages under `/partner`: dashboard, packages list, package editor (same fields as Studio), inquiries inbox with status.
-- All writes go through server routes with `SANITY_API_TOKEN`, scoped to the signed-in agency. Package edits by agencies set `status: "pending"`; we approve in Studio and the package goes live.
-- Image uploads go through a server route to Sanity's asset API with size and type limits.
+**Sign-in.** Magic links by email, no passwords and no auth provider.
+- `/partner/login` sends a link to the agency's `email` through `POST /api/partner/login`. It only works for agencies with `applicationStatus: "approved"` and `isActive != false`, answers the same for unknown emails, and sends at most one link a minute (`portalLoginRequestedAt`).
+- Links are HMAC-signed with `PARTNER_SESSION_SECRET`, expire after 20 minutes and work once: a link issued before `portalLastLoginAt` is refused.
+- The link opens `/partner/login?token=…`; the agency presses Continue, which posts to `/api/partner/verify`. Email scanners that open links therefore don't use them up.
+- The session is a signed, httpOnly cookie (`thx_partner`) valid for 30 days. Every request re-reads the agency, so switching off `isActive` or changing `applicationStatus` locks it out straight away.
+
+**Pages** (all `noindex`, dynamic): `/partner` overview, `/partner/packages`, `/partner/packages/new`, `/partner/packages/[id]`, `/partner/inquiries`. `/partner/badge` stays public.
+
+**Packages.** Agencies never write to a published document.
+- A new package is created as `drafts.<id>` with `status: "pending"` and `submittedByAgencyAt`.
+- An edit goes to the draft (created from the published version if needed). It keeps `approved` if the package was approved, otherwise it becomes `pending`; `reviewNote` is cleared. The live version doesn't change until we publish.
+- Pause and resume set `isActive` on the published document and the draft, so they take effect at once.
+- Photos go through `POST /api/partner/upload` (JPG, PNG or WebP, under 4 MB, up to 6 per package) to Sanity assets.
+- Each submission emails `AGENCY_APPLICATIONS_EMAIL` with a Studio link.
+- At most 20 pending new packages per agency.
+
+**Our review in Studio.** Open the package from the email, check it, then either set Review status to Approved and Publish, or set Rejected with a note to the agency and Publish (or leave the draft unpublished). The agency sees the note in the portal. Packages still only show when the agency is verified.
+
+**Inquiries.** Agencies see their latest 200 inquiries and set the status to new (`sent`), contacted, booked or spam.
 
 ## Later
 
