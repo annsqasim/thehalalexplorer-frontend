@@ -37,7 +37,7 @@ export default async function PartnerPackages({ searchParams }: Props) {
       ) : (
         <ul className="divide-y divide-gray-200 overflow-hidden rounded-2xl border border-gray-200 bg-white">
           {packages.map((p) => {
-            const status = packageStatusLabel(p);
+            const status = packageStatusLabel(p, agency.isVerified);
             return (
               <li key={p.id} className="flex flex-wrap items-start justify-between gap-3 p-4 sm:p-5">
                 <div className="min-w-0 flex-1">

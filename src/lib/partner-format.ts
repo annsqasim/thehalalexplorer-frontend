@@ -77,12 +77,17 @@ export function packageToFormValues(doc: Doc): PackageFormValues {
 }
 
 /** How an agency sees a package's review state. */
-export function packageStatusLabel(row: { status?: string; isPublished: boolean; hasDraft: boolean; isActive: boolean; validUntil?: string }) {
+export function packageStatusLabel(
+  row: { status?: string; isPublished: boolean; hasDraft: boolean; isActive: boolean; validUntil?: string },
+  agencyVerified: boolean
+) {
   const today = new Date().toISOString().slice(0, 10);
   if (row.status === "rejected") return { label: "Changes needed", tone: "red" as const };
   if (!row.isPublished) return { label: "Waiting for review", tone: "amber" as const };
   if (!row.isActive) return { label: "Paused", tone: "gray" as const };
   if (row.validUntil && row.validUntil < today) return { label: "Expired", tone: "gray" as const };
+  // Approved packages only show on the site once the agency's licence is verified.
+  if (!agencyVerified) return { label: "Approved · shows once you're verified", tone: "amber" as const };
   if (row.hasDraft) return { label: "Live · update in review", tone: "green" as const };
   return { label: "Live", tone: "green" as const };
 }

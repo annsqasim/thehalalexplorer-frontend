@@ -8,7 +8,7 @@ import { listAgencyPackages } from "@/lib/server/partner-packages";
 export default async function PartnerHome() {
   const agency = await requirePartner();
   const [packages, inquiries] = await Promise.all([listAgencyPackages(agency._id), listAgencyInquiries(agency._id, 200)]);
-  const labels = packages.map((p) => packageStatusLabel(p).label);
+  const labels = packages.map((p) => packageStatusLabel(p, agency.isVerified).label);
   const live = labels.filter((l) => l.startsWith("Live")).length;
   const inReview = labels.filter((l) => l === "Waiting for review").length;
   const needsChanges = labels.filter((l) => l === "Changes needed").length;
