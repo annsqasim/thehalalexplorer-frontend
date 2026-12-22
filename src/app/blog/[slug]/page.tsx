@@ -13,6 +13,7 @@ import {
   getBlogBySlug,
   getAllBlogPosts,
   pickRelatedPosts,
+  getDestinationsForPost,
   extractFaqsFromBody,
   isUmrahPost,
 } from "@/lib/blog";
@@ -84,7 +85,7 @@ export default async function BlogPostPage({
     return notFound();
   }
 
-  const allPosts = await getAllBlogPosts();
+  const [allPosts, destinationLinks] = await Promise.all([getAllBlogPosts(), getDestinationsForPost(post)]);
   // Most relevant posts (shared categories and title words), not the same three everywhere
   const relatedPosts = pickRelatedPosts(post, allPosts, 3);
 
@@ -354,13 +355,13 @@ export default async function BlogPostPage({
           )}
 
           {/* Related Destinations Row */}
-          {post.relatedDestinations && post.relatedDestinations.length > 0 && (
+          {destinationLinks.length > 0 && (
             <div className="mt-12">
               <h2 className="text-3xl font-bold text-gray-900 mb-8">
                 Destinations Mentioned in This Guide
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                {post.relatedDestinations.map((dest: NearbyDestinationRef & { description?: string; intro?: string; image?: { asset?: { url?: string } } }) => (
+                {destinationLinks.map((dest: NearbyDestinationRef & { description?: string; intro?: string; image?: { asset?: { url?: string } } }) => (
                   <DestinationCard
                     key={dest._id}
                     name={dest.name}

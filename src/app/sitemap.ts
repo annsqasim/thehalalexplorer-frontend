@@ -3,6 +3,7 @@ import { SITE_URL } from '@/lib/constants/site';
 import { client } from '@/lib/sanity';
 import { getFlightRoutes } from '@/lib/flight-routes';
 import { getPackageSitemapEntries } from '@/lib/packages';
+import { REDIRECTED_PATHS } from '@/lib/redirects';
 
 export const revalidate = 3600;
 
@@ -62,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/packages': newest(packageEntries.packages.map((p) => p.updatedAt)),
   };
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
     ...STATIC_PAGES.map(({ path, priority, weekly }) => ({
       url: `${SITE_URL}${path}`,
       ...(LISTING_LASTMOD[path] ? { lastModified: LISTING_LASTMOD[path] } : {}),
@@ -100,4 +101,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
   ];
+  // A page that still exists in Sanity but redirects (merged posts) must not be listed.
+  return entries.filter((e) => !REDIRECTED_PATHS.has(new URL(e.url).pathname));
 }

@@ -6,7 +6,7 @@ import { ExternalLink } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { WhatsappButton } from "@/components/packages/InquiryForm";
 import { PackageCard, VerifiedBadge } from "@/components/packages/PackageCard";
-import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/constants/site";
+import { DEFAULT_OG_IMAGE, MAX_TITLE, SITE_URL, brandTitle } from "@/lib/constants/site";
 import { DISCLAIMER, categoryInfo, getAgency, getPackages } from "@/lib/packages";
 
 // Updated instantly by the Sanity webhook (/api/revalidate); hourly is a fallback.
@@ -29,12 +29,15 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   if (!agency) return {};
   const url = `${SITE_URL}/agencies/${agency.slug}`;
   const offers = servicesText(agency.services);
-  const title = `${agency.name}: ${offers}${agency.city ? ` from ${agency.city}` : ""}`;
+  const city = agency.city ? agency.city.replace(/\b\w/g, (c) => c.toUpperCase()) : "";
+  const full = `${agency.name}: ${offers}${city ? ` from ${city}` : ""}`;
+  // Long service lists get cut off in Google; fall back to a short form.
+  const title = full.length <= MAX_TITLE ? full : `${agency.name}: Packages${city ? ` from ${city}` : ""}`;
   const description =
     agency.about?.slice(0, 155) ||
     `${offers} from ${agency.name}, a verified agency${agency.city ? ` in ${agency.city}` : ""}. Compare what's included and prices, then send an inquiry.`;
   return {
-    title: `${title} | The Halal Explorer`,
+    title: brandTitle(title),
     description,
     alternates: { canonical: url },
     openGraph: { images: [agency.logoUrl ?? DEFAULT_OG_IMAGE], title, description, url, type: "website", siteName: "The Halal Explorer" },
@@ -81,7 +84,7 @@ export default async function AgencyPage({ params }: { params: Params }) {
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
             <div className="flex items-start gap-4">
               {agency.logoUrl && (
-                <Image src={agency.logoUrl} alt="" width={72} height={72} className="rounded-xl bg-white object-contain p-1" />
+                <Image src={agency.logoUrl} alt={`${agency.name} logo`} width={72} height={72} className="rounded-xl bg-white object-contain p-1" />
               )}
               <div>
                 <h1 className="mb-2 text-3xl font-bold md:text-4xl">{agency.name}</h1>

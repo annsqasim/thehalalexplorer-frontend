@@ -7,7 +7,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { EmailCaptureCard } from "@/components/affiliate";
 import { BookingCtaCard } from "@/components/booking/BookingCtaCard";
 import { PLACEHOLDER_IMAGE } from "@/lib/constants";
-import { SITE_URL , DEFAULT_OG_IMAGE } from "@/lib/constants/site";
+import { SITE_URL, DEFAULT_OG_IMAGE, brandTitle } from "@/lib/constants/site";
 import { getFlightRoutes } from "@/lib/flight-routes";
 import { getPackages } from "@/lib/packages";
 import { PackageCard } from "@/components/packages/PackageCard";
@@ -17,14 +17,14 @@ import type { Blog } from "@/types";
 export const revalidate = 3600;
 
 const PAGE_URL = `${SITE_URL}/umrah`;
-const TITLE = "Umrah Guide 2026: Plan, Book and Perform Umrah Step by Step";
+const TITLE = "Umrah Guide 2026: Costs, Visa & Steps for First-Timers";
 const DESCRIPTION =
   "A practical Umrah guide for first-timers: what it costs, visa and Nusuk rules, hotels near the Haram, and how to perform the rites step by step.";
 // Update this date whenever the rules below are re-checked against the official sources.
 const LAST_CHECKED = "November 2026";
 
 export const metadata: Metadata = {
-  title: `${TITLE} | The Halal Explorer`,
+  title: brandTitle(TITLE),
   description: DESCRIPTION,
   alternates: { canonical: PAGE_URL },
   openGraph: {
