@@ -206,3 +206,38 @@ export async function getAllDestinationSlugs() {
   const query = `*[_type == "destination" && defined(slug.current)][].slug.current`;
   return await client.fetch<string[]>(query);
 }
+
+type DestinationLink = NonNullable<import('@/types').Blog['relatedDestinations']>[number];
+
+const escapeRegExp = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Destination guides a blog post should link to: the ones picked in Studio,
+ * then any other destination the post names, most-mentioned first. Most posts
+ * have no picks, so without this they never linked to the destination pages.
+ */
+export async function getDestinationsForPost(
+  post: { title?: string; body?: unknown; relatedDestinations?: DestinationLink[] },
+  limit = 6
+): Promise<DestinationLink[]> {
+  const picked = (post.relatedDestinations ?? []).filter(Boolean);
+  if (picked.length >= limit) return picked.slice(0, limit);
+
+  const blocks = Array.isArray(post.body) ? (post.body as { _type?: string; children?: { text?: string }[] }[]) : [];
+  const text = [
+    post.title ?? '',
+    ...blocks.filter((b) => b._type === 'block').map((b) => (b.children ?? []).map((c) => c.text ?? '').join('')),
+  ].join('\n');
+
+  const all: DestinationLink[] = await client.fetch(
+    `*[_type == "destination" && defined(slug.current) && !(_id in path("drafts.**"))]{ _id, name, country, slug, image{ asset->{ url } }, description, intro }`
+  );
+  const pickedIds = new Set(picked.map((d) => d._id));
+  const mentioned = all
+    .filter((d) => d.name && !pickedIds.has(d._id))
+    .map((d) => ({ d, count: (text.match(new RegExp(`\\b${escapeRegExp(d.name)}\\b`, 'g')) ?? []).length }))
+    .filter((m) => m.count > 0)
+    .sort((a, b) => b.count - a.count)
+    .map((m) => m.d);
+  return [...picked, ...mentioned].slice(0, limit);
+}

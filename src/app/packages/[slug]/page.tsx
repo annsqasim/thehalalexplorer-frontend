@@ -156,7 +156,7 @@ export default async function PackagePage({ params }: { params: Params }) {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
               {pkg.imageUrls.slice(0, 6).map((src, i) => (
                 <div key={src} className={`relative overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2 h-64 sm:h-80" : "h-32 sm:h-[9.5rem]"}`}>
-                  <Image src={src} alt="" fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" priority={i === 0} />
+                  <Image src={src} alt={`${pkg.title}, photo ${i + 1}`} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" priority={i === 0} />
                 </div>
               ))}
             </div>
@@ -269,7 +269,7 @@ export default async function PackagePage({ params }: { params: Params }) {
           <section className="rounded-xl border border-gray-200 p-5">
             <div className="flex items-start gap-4">
               {pkg.agency.logoUrl && (
-                <Image src={pkg.agency.logoUrl} alt="" width={56} height={56} className="rounded-lg object-contain" />
+                <Image src={pkg.agency.logoUrl} alt={`${pkg.agency.name} logo`} width={56} height={56} className="rounded-lg object-contain" />
               )}
               <div>
                 <p className="flex flex-wrap items-center gap-2 font-semibold text-gray-900">

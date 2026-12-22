@@ -1,7 +1,7 @@
 "use client";
 
 import { ReactNode } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 
 interface ContentSectionProps {
@@ -24,10 +24,11 @@ export function ContentSection({
       <div className="animate-fade-in-up">
         <Card className="border-0 shadow-soft">
           <CardHeader>
-            <CardTitle className="flex items-center gap-3 text-2xl">
-              {icon && <span className="text-primary">{icon}</span>}
+            {/* A real heading, so search engines and screen readers see the page's sections. */}
+            <h2 className="flex items-center gap-3 text-2xl font-semibold leading-none tracking-tight">
+              {icon && <span className="text-primary" aria-hidden>{icon}</span>}
               {title}
-            </CardTitle>
+            </h2>
           </CardHeader>
           <CardContent className="prose prose-lg max-w-none">
             {children}

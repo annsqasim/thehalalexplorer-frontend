@@ -51,6 +51,7 @@ export function DestinationDetailHero({
           </div>
           <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
             {name}
+            <span className="mt-2 block text-xl md:text-2xl font-semibold text-white/85">Muslim Travel Guide</span>
           </h1>
           
           {highlights && (

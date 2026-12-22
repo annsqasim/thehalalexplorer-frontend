@@ -10,6 +10,7 @@ import {
   getAllBlogPosts as getSanityPosts,
   getBlogBySlug as getSanityPostBySlug,
   getAllBlogSlugs as getSanitySlugs,
+  getDestinationsForPost as getSanityDestinationsForPost,
 } from "@/lib/sanity/queries";
 import type { Blog } from "@/types";
 
@@ -19,6 +20,15 @@ export async function getAllBlogPosts(): Promise<Blog[]> {
     return Array.isArray(posts) ? posts : [];
   } catch {
     return [];
+  }
+}
+
+/** Destination guides to link from a post: Studio picks plus destinations it names. */
+export async function getDestinationsForPost(post: Blog): Promise<NonNullable<Blog["relatedDestinations"]>> {
+  try {
+    return await getSanityDestinationsForPost(post);
+  } catch {
+    return post.relatedDestinations ?? [];
   }
 }
 

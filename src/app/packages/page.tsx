@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ShieldCheck } from "lucide-react";
 import { JsonLd } from "@/components/JsonLd";
 import { PackageCard } from "@/components/packages/PackageCard";
-import { DEFAULT_OG_IMAGE, SITE_URL } from "@/lib/constants/site";
+import { DEFAULT_OG_IMAGE, SITE_URL, brandTitle } from "@/lib/constants/site";
 import {
   CURRENCIES,
   DEPARTURE_CITIES,
@@ -80,12 +80,12 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
   // Type and departure-city views are landing pages of their own; other
   // filter combinations canonicalise to them so they don't compete in search.
   const canonical = `${SITE_URL}${packagesHref({ type: filters.type, from: filters.from })}`;
-  const title = info || city ? `${h1}: Compare Verified Agencies` : "Halal Tours & Umrah Packages from Verified Agencies";
+  const title = info || city ? `${h1}: Compare Verified Agencies` : "Umrah Packages & Halal Tours from Verified Agencies";
   const description = info
     ? `Compare ${info.plural.toLowerCase()}${city ? ` departing from ${city}` : ""} from verified agencies. See what's included, hotels and prices, then ask the agency directly.`
     : "Compare Umrah packages, family tours, Islamic heritage tours and halal holidays from verified agencies. Filter by type, city, month and budget, then ask the agency.";
   return {
-    title: `${title} | The Halal Explorer`,
+    title: brandTitle(title),
     description,
     alternates: { canonical },
     openGraph: { images: [DEFAULT_OG_IMAGE], title, description, url: canonical, type: "website", siteName: "The Halal Explorer" },

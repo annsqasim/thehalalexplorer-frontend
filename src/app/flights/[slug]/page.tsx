@@ -6,7 +6,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { BookingCtaCard } from "@/components/booking/BookingCtaCard";
 import { FlightSearchWidget } from "@/components/booking/FlightSearchWidget";
 import { getFlightRoute, getFlightRoutes, type FlightRoute } from "@/lib/flight-routes";
-import { SITE_URL , DEFAULT_OG_IMAGE } from "@/lib/constants/site";
+import { SITE_URL, DEFAULT_OG_IMAGE, brandTitle } from "@/lib/constants/site";
 import { getRouteFares, travelProvider, type RouteFares } from "@/lib/travel-data";
 
 // Fares are cached for a day by the provider; the page itself can refresh hourly.
@@ -26,13 +26,14 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const route = await getFlightRoute(slug);
   if (!route) return {};
-  const title = `${titleFor(route)}: Fares, Halal Meals${route.umrah ? " & Ihram Guide" : " & Prayer Rooms"}`;
+  // Short enough to show in full in Google: "Birmingham to Jeddah Flights: Fares & Ihram Tips".
+  const title = `${route.origin.city} to ${route.destination.city} Flights: Fares${route.umrah ? " & Ihram Tips" : " & Halal Meals"}`;
   const description = `${route.flightTime.split(";")[0]}. Cheapest months to fly ${route.origin.city} to ${route.destination.city}, ${
     route.umrah ? "ihram and miqat guidance, " : ""
   }halal meals on board and prayer rooms at both airports.`;
   const url = `${SITE_URL}/flights/${route.slug}`;
   return {
-    title: `${title} | The Halal Explorer`,
+    title: brandTitle(title),
     description,
     alternates: { canonical: url },
     openGraph: {

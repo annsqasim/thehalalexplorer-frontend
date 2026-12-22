@@ -321,7 +321,7 @@ export default async function DestinationDetailPage({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             {intro && (
-              <ContentSection id="intro" title="Introduction" icon={<Compass className="h-6 w-6" />}>
+              <ContentSection id="intro" title={`${destination.name} for Muslim Travellers`} icon={<Compass className="h-6 w-6" />}>
                 <FormattedProse text={intro} />
               </ContentSection>
             )}
@@ -387,7 +387,7 @@ export default async function DestinationDetailPage({
             {hasPrayerFacilities && (
               <ContentSection
                 id="prayer-facilities"
-                title="Prayer Facilities"
+                title={`Mosques & Prayer Facilities in ${destination.name}`}
                 icon={<MapPin className="h-6 w-6" />}
               >
                 {destination.mosqueItems && destination.mosqueItems.length > 0 ? (
@@ -461,7 +461,7 @@ export default async function DestinationDetailPage({
             {destination.bestTimeToVisit && (
               <ContentSection
                 id="best-time"
-                title="Best Time to Visit"
+                title={`Best Time to Visit ${destination.name}`}
                 icon={<Calendar className="h-6 w-6" />}
               >
                 <FormattedProse text={destination.bestTimeToVisit} />
@@ -492,7 +492,7 @@ export default async function DestinationDetailPage({
             {destination.affiliateProducts && destination.affiliateProducts.length > 0 && (
               <ContentSection
                 id="pack-for-trip"
-                title="Pack for This Trip"
+                title={`What to Pack for ${destination.name}`}
                 icon={<Compass className="h-6 w-6" />}
               >
                 <DestinationAffiliateGrid products={destination.affiliateProducts} />
